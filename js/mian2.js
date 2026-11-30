@@ -22,7 +22,7 @@ const RATES_FROM_MAD = {
 
 const defaultSaveBtnText = saveBtn.textContent;
 let allProducts = [];
-let editingId = null; // Tracks the ID of the product being modified
+let editingId = null;
 
 function resetFormState() {
   editingId = null;
@@ -181,18 +181,27 @@ function renderProducts() {
   container.replaceChildren(...filtered.map(createProductCard));
 }
 
+function getFriendlyErrorMessage(err, fallback) {
+  if (err?.type === 'timeout') return 'La requête a expiré (délai dépassé).';
+  if (err?.type === 'network') return 'Impossible de contacter le serveur (vérifiez le port 3000).';
+  if (err?.type === 'parse') return 'Réponse invalide reçue du serveur.';
+  if (err?.type === 'http') return `${fallback} (HTTP ${err.status}).`;
+  return fallback;
+}
+
 async function loadProducts() {
   try {
-    const res = await fetch(API_URL);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = await res.json();
+    const data = await request(API_URL);
     allProducts = Array.isArray(data) ? data : [];
     renderProducts();
   } catch (err) {
     console.error('Load error:', err);
     const errMsg = document.createElement('p');
     errMsg.className = 'col-span-full text-center text-sm text-red-500 py-8';
-    errMsg.textContent = 'Impossible de charger les produits (vérifiez le serveur sur le port 3000).';
+    errMsg.textContent = getFriendlyErrorMessage(
+      err,
+      'Impossible de charger les produits (vérifiez le serveur sur le port 3000).'
+    );
     container.replaceChildren(errMsg);
   }
 }
@@ -219,20 +228,22 @@ async function handleSaveProduct() {
 
   try {
     saveBtn.disabled = true;
-    const res = await fetch(url, {
+    await request(url, {
       method,
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
     });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
     resetFormState();
     await loadProducts();
   } catch (err) {
     console.error(isEditing ? 'Update error:' : 'Create error:', err);
-    errorEl.textContent = isEditing
-      ? 'Erreur lors de la modification du produit.'
-      : "Erreur lors de l'enregistrement du produit.";
+    errorEl.textContent = getFriendlyErrorMessage(
+      err,
+      isEditing
+        ? 'Erreur lors de la modification du produit.'
+        : "Erreur lors de l'enregistrement du produit."
+    );
     errorEl.classList.remove('hidden');
   } finally {
     saveBtn.disabled = false;
@@ -242,14 +253,15 @@ async function handleSaveProduct() {
 async function handleDeleteProduct(id) {
   if (!id) return;
   try {
-    const res = await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    await request(`${API_URL}/${id}`, { method: 'DELETE' });
     if (editingId === id) {
       resetFormState();
     }
     await loadProducts();
   } catch (err) {
     console.error('Delete error:', err);
+    errorEl.textContent = getFriendlyErrorMessage(err, 'Erreur lors de la suppression du produit.');
+    errorEl.classList.remove('hidden');
   }
 }
 
