@@ -7,6 +7,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<link rel="stylesheet" href="styles.css">
+<script>try { document.documentElement.dataset.theme = localStorage.getItem('mizan-theme') === 'dark' ? 'dark' : 'light'; } catch (_) {}</script>
+<script type="module" src="js/theme.js"></script>
 <link rel="icon" href="img/Dark_Blue_and_Gold_Minimalist_Modern_Law_Firm_Logo-removebg-preview.png">
 <script>
   tailwind.config = {
@@ -30,30 +33,33 @@
 </head>
 <body class="bg-paper/40 text-ink min-h-screen flex flex-col">
   <!-- Header -->
-  <header class="bg-ink border-b-4 border-gold px-4 sm:px-5 py-4 flex flex-col lg:flex-row items-center justify-between gap-4">
+<header class="bg-ink border-b-4 border-gold px-4 sm:px-5 py-4 flex flex-col lg:flex-row items-center justify-between gap-4">
+    <!-- Logo w Ism: f mobile kaykon f wasat (justify-center), w f l-pc kayrja3 l-jnib (lg:justify-start) -->
     <div class="flex items-center gap-2 text-goldsoft w-full lg:w-auto justify-center lg:justify-start">
-      <div class="flex items-center gap-2">
-        <img src="img/Dark_Blue_and_Gold_Minimalist_Modern_Law_Firm_Logo-removebg-preview.png" alt="Logo Mizan" class="w-10 sm:w-12">
-        <span class="font-serif text-2xl sm:text-3xl leading-none">Mizan</span>
-      </div>
+        <div class="flex items-center gap-2">
+            <img src="img/Dark_Blue_and_Gold_Minimalist_Modern_Law_Firm_Logo-removebg-preview.png" alt="" class="w-10 sm:w-12">
+            <span class="font-serif text-2xl sm:text-3xl leading-none">Mizan</span>
+        </div>
     </div>
 
+    <!-- Navigation w Controls -->
     <div class="flex flex-col sm:flex-row items-center gap-3 w-full lg:w-auto justify-between lg:justify-end">
-      <div class="flex mb-2 sm:mb-0">
-        <a href="index.html" class="text-white pr-4 sm:pr-5 font-serif text-sm sm:text-base">accueil</a>
-        <a href="product.html" class="text-white pr-4 sm:pr-5 font-serif text-sm sm:text-base">product</a>
-      </div>
+        <!-- Links -->
+        <div class="flex mb-2 sm:mb-0">
+            <a href="index.html" class="nav-link text-white pr-4 sm:pr-5 font-serif text-sm sm:text-base"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Accueil</span></a>
+            <a href="product.html" class="nav-link text-white pr-4 sm:pr-5 font-serif text-sm sm:text-base"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5zM4 7.5l8 4.5m0 9v-9m8-4.5-8 4.5"/></svg><span>Produits</span></a>
+        </div>
 
-      <div class="flex items-center gap-2 w-full sm:w-auto justify-center">
-        <select id="currency" class="rounded-md bg-white text-ink text-sm px-3 py-2 border border-line focus:outline-none focus:ring-2 focus:ring-goldsoft flex-1 sm:flex-initial" aria-label="Devise">
-          <option value="MAD" selected>MAD (Dirhams)</option>
-          <option value="USD">USD (Dollars)</option>
-          <option value="EUR">EUR (Euros)</option>
-        </select>
-        <button id="refresh" type="button" class="rounded-md bg-goldsoft hover:bg-gold text-ink font-semibold text-sm px-4 py-2 focus:outline-none focus:ring-2 focus:ring-white whitespace-nowrap transition">Actualiser</button>
-      </div>
+        <!-- Select & Button -->
+        <div class="flex items-center gap-2 w-full sm:w-auto justify-center">
+            <select id="currency" class="rounded-md bg-white text-ink text-sm px-3 py-2 border border-line focus:outline-none focus:ring-2 focus:ring-goldsoft flex-1 sm:flex-initial" aria-label="Devise">
+                <option value="USD">USD (Dollars)</option>
+                <option value="MAD">MAD (Dirhams)</option>
+                <option value="EUR">EUR (Euros)</option>
+            </select>
+            <button type="button" class="theme-toggle" data-theme-toggle></button>        </div>
     </div>
-  </header>
+</header>
 
   <!-- Main Content -->
   <main class="max-w-6xl w-full mx-auto px-4 py-10 flex flex-col gap-10 flex-1">

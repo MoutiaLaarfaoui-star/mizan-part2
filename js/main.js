@@ -3,7 +3,7 @@ import { getSpotApi, getChartApi } from './api.js';
 
 const gold = document.getElementById('gold-price');
 const silver = document.getElementById('silver-price');
-const updated = document.getElementById('updated');
+const updated = document.getElementById('updated-display') || document.getElementById('updated');
 const goldchg = document.getElementById('gold-chg');
 const silverchg = document.getElementById('silver-chg');
 const currency = document.getElementById('currency');
@@ -106,40 +106,49 @@ function dessinerMibyan(pointsG, pointsS, d) {
     }
 
     const length = Math.min(sliceG.length, sliceS.length);
-    const valuesG = sliceG.map(p => p?.c || 0);
-    const valuesS = sliceS.map(p => p?.c || 0);
+    const dataG = sliceG.slice(0, length);
+    const dataS = sliceS.slice(0, length);
+    const firstG = Number(dataG[0]?.c) || 1;
+    const firstS = Number(dataS[0]?.c) || 1;
+    const valuesG = dataG.map(point => (Number(point?.c) / firstG) * 100);
+    const valuesS = dataS.map(point => (Number(point?.c) / firstS) * 100);
+    const allValues = [...valuesG, ...valuesS].filter(Number.isFinite);
+    const low = Math.min(...allValues), high = Math.max(...allValues);
+    const padding = Math.max((high - low) * 0.18, 0.35);
+    const min = low - padding, max = high + padding;
+    const width = 800, height = 290, left = 48, right = 786, top = 22, bottom = 250;
+    const x = index => length < 2 ? (left + right) / 2 : left + (index / (length - 1)) * (right - left);
+    const y = value => bottom - ((value - min) / (max - min || 1)) * (bottom - top);
+    const makePath = series => series.map((value, index) => `${index ? 'L' : 'M'} ${x(index).toFixed(1)} ${y(value).toFixed(1)}`).join(' ');
+    const pathG = makePath(valuesG), pathS = makePath(valuesS);
+    const areaG = `${pathG} L ${x(length - 1)} ${bottom} L ${x(0)} ${bottom} Z`;
+    const areaS = `${pathS} L ${x(length - 1)} ${bottom} L ${x(0)} ${bottom} Z`;
+    const grid = Array.from({ length: 5 }, (_, index) => {
+        const gridY = top + (index * (bottom - top)) / 4;
+        const value = max - (index * (max - min)) / 4;
+        return `<line class="chart-gridline" x1="${left}" y1="${gridY}" x2="${right}" y2="${gridY}"/><text class="chart-y-label" x="0" y="${gridY + 4}">${value.toFixed(1)}</text>`;
+    }).join('');
+    const dots = (series, points, name, colorClass) => series.map((value, index) => {
+        const point = points[index];
+        const when = new Date((point?.t || 0) * 1000);
+        const label = Number.isNaN(when.getTime()) ? '' : when.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+        return `<circle class="chart-point ${colorClass}" cx="${x(index)}" cy="${y(value)}" r="3.5"><title>${name} · ${label} · indice ${value.toFixed(2)}</title></circle>`;
+    }).join('');
 
-    const minG = Math.min(...valuesG), maxG = Math.max(...valuesG);
-    const minS = Math.min(...valuesS), maxS = Math.max(...valuesS);
-    const rangeG = maxG - minG || 1;
-    const rangeS = maxS - minS || 1;
+    chart.innerHTML = `<svg class="chart-svg" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="goldFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" class="gold-gradient-top"/><stop offset="100%" class="gold-gradient-bottom"/></linearGradient><linearGradient id="silverFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" class="silver-gradient-top"/><stop offset="100%" class="silver-gradient-bottom"/></linearGradient></defs>${grid}<path class="chart-area gold-area" d="${areaG}"/><path class="chart-area silver-area" d="${areaS}"/><path class="chart-line gold-line" d="${pathG}"/><path class="chart-line silver-line" d="${pathS}"/>${dots(valuesG, dataG, 'Or', 'gold-point')}${dots(valuesS, dataS, 'Argent', 'silver-point')}</svg>`;
+    chart.dataset.longRange = String(length > 10);
 
-    for (let i = 0; i < length; i++) {
-        const pointG = sliceG[i];
-        const pointS = sliceS[i];
-
-        const valeurG = pointG?.c || 0;
-        const valeurS = pointS?.c || 0;
-
-        const dateObj = new Date((pointG?.t || pointS?.t || 0) * 1000);
-        const dateStr = !isNaN(dateObj) ? dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '';
-
-        const column = document.createElement('div');
-        column.className = 'flex items-end gap-1 h-full w-6 flex-shrink-0 group relative';
-
-        const divG = document.createElement('div');
-        divG.className = 'w-1.5 bg-yellow-500 rounded-t transition-all hover:opacity-80';
-        divG.style.height = `${Math.max(((valeurG - minG) / rangeG) * 85 + 15, 10)}%`;
-        divG.title = `${dateStr} - Gold: ${valeurG}$`;
-
-        const divS = document.createElement('div');
-        divS.className = 'w-1.5 bg-gray-400 rounded-t transition-all hover:opacity-80';
-        divS.style.height = `${Math.max(((valeurS - minS) / rangeS) * 85 + 10, 10)}%`;
-        divS.title = `${dateStr} - Silver: ${valeurS}$`;
-
-        column.appendChild(divG);
-        column.appendChild(divS);
-        chart.appendChild(column);
+    const labels = document.getElementById('labels');
+    if (labels) {
+        const count = Math.min(length, 7);
+        labels.replaceChildren(...Array.from({ length: count }, (_, index) => {
+            const sourceIndex = count === 1 ? 0 : Math.round(index * (length - 1) / (count - 1));
+            const timestamp = (dataG[sourceIndex]?.t || dataS[sourceIndex]?.t || 0) * 1000;
+            const dateObj = new Date(timestamp);
+            const label = document.createElement('span');
+            label.textContent = Number.isNaN(dateObj.getTime()) ? '' : dateObj.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+            return label;
+        }));
     }
 }
 
