@@ -183,8 +183,8 @@ function renderProducts() {
 
 function getFriendlyErrorMessage(err, fallback) {
   if (err?.type === 'timeout') return 'La requête a expiré (délai dépassé).';
-  if (err?.type === 'network') return 'Impossible de contacter le serveur (vérifiez le port 3000).';
-  if (err?.type === 'parse') return 'Réponse invalide reçue du serveur.';
+  if (err?.type === 'network') return 'Impossible de charger les produits.';
+  if (err?.type === 'parse') return 'Les données des produits sont invalides.';
   if (err?.type === 'http') return `${fallback} (HTTP ${err.status}).`;
   return fallback;
 }
@@ -200,7 +200,7 @@ async function loadProducts() {
     errMsg.className = 'col-span-full text-center text-sm text-red-500 py-8';
     errMsg.textContent = getFriendlyErrorMessage(
       err,
-      'Impossible de charger les produits (vérifiez le serveur sur le port 3000).'
+      'Impossible de charger les produits depuis db.json.'
     );
     container.replaceChildren(errMsg);
   }

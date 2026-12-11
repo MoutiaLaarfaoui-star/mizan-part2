@@ -1,6 +1,5 @@
 import { pourcentage } from './estimator.js';
 import { getSpotApi, getChartApi } from './api.js';
-import { url, request } from './part2.js';
 
 const gold = document.getElementById('gold-price');
 const silver = document.getElementById('silver-price');
@@ -179,58 +178,4 @@ if (metal && weight) {
 updateGoldSilverUI();
 dessinerMibyan(dernierPriceG, dernierPriceS, -7);
 calculateEstimate();
-
-const titel = document.getElementById('input1');
-const poids = document.getElementById('input2');
-const price = document.getElementById('input3');
-const ref = document.getElementById('input4');
-const btn = document.getElementById('btn');
-const eror = document.getElementById('titelError')
-
-if (btn && titel && poids && price && ref) {
-    btn.addEventListener('click', async () => {
-        const titleValue = titel.value.trim();
-        const poid = poids.value.trim();
-        const pric = price.value.trim();
-        const refr = ref.value.trim();
-
-        if (titleValue === '' || poid === '' || pric === '' || refr === '') {
-            
-            eror.classList.remove('hidden')
-
-            console.warn('Le titre est obligatoire');
-            return;
-        }
-
-        const newItem = {
-            title: titleValue,
-            poid: poid,
-            price: pric,
-            ref: refr
-        };
-
-        try {
-            const data = await request(url, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify(newItem)
-            });
-
-            console.log('Data added to db.json:', data);
-
-            titel.value = '';
-            poids.value = '';
-            price.value = '';
-            ref.value = '';
-        } catch (error) {
-            console.error(`Erreur [${error.type || 'unknown'}]:`, error.message);
-        }
-    });
-} 
-
-    
-
-
 
